@@ -1,0 +1,24 @@
+{
+  "name": "Pocket NAS Web",
+  "version": "1.0.0",
+  "release": "stable",
+  "min_firmware": "2.5",
+  "entry": "index.html",
+  "files": [
+    {
+      "path": "index.html",
+      "size": 8964,
+      "sha256": "3c95f75d0f6c0f3ebcadd78e687c447e78ce63365f613d96c41283665b8b02e4"
+    },
+    {
+      "path": "assets/css/style.css",
+      "size": 7664,
+      "sha256": "3295783f61230d48297ed74460086806807426d63e5d1943ac7ff442e028247d"
+    },
+    {
+      "path": "assets/js/app.js",
+      "size": 33200,
+      "sha256": "9b7f1b9077ad28f06253508165b70869e8da118cffefb3b6b0d99fac283b4c31"
+    }
+  ]
+}
