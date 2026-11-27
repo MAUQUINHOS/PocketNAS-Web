@@ -7,18 +7,18 @@
   "files": [
     {
       "path": "index.html",
-      "size": 8964,
-      "sha256": "3c95f75d0f6c0f3ebcadd78e687c447e78ce63365f613d96c41283665b8b02e4"
+      "size": 8963,
+      "sha256": "becd7ffb647f23bf0112303f65e595b8640b6e4d92dc19a24ff7a5a35e6a593b"
     },
     {
       "path": "assets/css/style.css",
-      "size": 7664,
-      "sha256": "3295783f61230d48297ed74460086806807426d63e5d1943ac7ff442e028247d"
+      "size": 7654,
+      "sha256": "3de0b548bdd692b6433ff5dc5c24ee961643f73eb38b6cc1718df5b8f5aba5b0"
     },
     {
       "path": "assets/js/app.js",
-      "size": 33200,
-      "sha256": "9b7f1b9077ad28f06253508165b70869e8da118cffefb3b6b0d99fac283b4c31"
+      "size": 33198,
+      "sha256": "82706a736fa2c6ec45fb8da569691ca17ee29333a6f0ad2ebab7642a3f01d756"
     }
   ]
 }
