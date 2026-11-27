@@ -1,0 +1,334 @@
+<!doctype html>
+
+<html lang="pt-BR">
+
+<head>
+
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+
+<meta name="theme-color" content="#0b0d10">
+
+<title>Pocket NAS</title>
+
+<link rel="stylesheet" href="/assets/css/style.css?v=1.0.0">
+
+</head>
+
+<body>
+
+<main>
+
+  <header class="top">
+
+    <div>
+
+      <div class="brand">Pocket NAS</div>
+
+      <div class="sub" id="deviceName">Conectando...</div>
+
+    </div>
+
+    <button class="btn secondary" type="button" id="btnSettings" aria-label="Configuracoes">\☰</button>
+
+  </header>
+
+
+
+  <section class="card" id="miniDash">
+
+    <div class="dash-title">
+
+      <strong>Monitor do Sistema</strong>
+
+      <span class="badge" id="dashStatus">ESP32-S3</span>
+
+    </div>
+
+    <div class="mini-grid">
+
+      <div class="metric">
+
+        <div class="metric-label">CPU</div>
+
+        <div class="metric-val" id="cpuFreq">-- MHz</div>
+
+        <div class="metric-sub" id="ramFree">RAM livre: --</div>
+
+      </div>
+
+      <div class="metric">
+
+        <div class="metric-label">Potencia Wi-Fi</div>
+
+        <div class="metric-val" id="wifiPower">-- dBm</div>
+
+        <div class="metric-sub" id="wifiClients">Canal 6 • 0 cliente</div>
+
+      </div>
+
+      <div class="metric">
+
+        <div class="metric-label">Velocidade Escrita</div>
+
+        <div class="metric-val" id="writeSpeed">--</div>
+
+        <div class="metric-sub">Ultimo envio SD</div>
+
+      </div>
+
+      <div class="metric">
+
+        <div class="metric-label">Velocidade Leitura</div>
+
+        <div class="metric-val" id="readSpeed">--</div>
+
+        <div class="metric-sub">Ultimo download SD</div>
+
+      </div>
+
+      <div class="metric">
+
+        <div class="metric-label">Tempo Ativo</div>
+
+        <div class="metric-val" id="uptimeVal">--</div>
+
+        <div class="metric-sub" id="ipVal">pocketnas.local (192.168.4.1)</div>
+
+      </div>
+
+      <div class="metric">
+
+        <div class="metric-label">PSRAM Livre</div>
+
+        <div class="metric-val" id="psramFree">--</div>
+
+        <div class="metric-sub" id="sdBusBadge">SD: --</div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+
+  <section class="card">
+
+    <div class="row" style="justify-content:space-between">
+
+      <strong id="storageTitle">Armazenamento</strong>
+
+      <span class="muted" id="spaceText">--</span>
+
+    </div>
+
+    <div class="storage"><div class="bar" id="spaceBar"></div></div>
+
+    <div class="muted" id="sdStatus" style="margin-top:8px">Cartao SD montado apos conexao Wi-Fi</div>
+
+  </section>
+
+
+
+  <section class="card">
+
+    <form id="nativeUploadForm" class="upload-box" action="/upload?redirect=1" method="POST" enctype="multipart/form-data">
+
+      <div>
+
+        <strong>Enviar arquivos para o cartao SD</strong>
+
+        <div class="muted">Envio cooperativo sem travar a navegacao • Verifica duplicatas</div>
+
+      </div>
+
+      <input id="fileInput" name="arquivo" class="native-file-input" type="file" multiple required>
+
+      <div class="row">
+
+        <button id="btnSubmitNative" class="btn success" style="flex:1" type="submit">Enviar para o SD</button>
+
+        <button id="btnPauseUpload" class="btn secondary hidden" type="button">Pausar</button>
+
+      </div>
+
+    </form>
+
+    <div id="message">Pronto para enviar arquivos.</div>
+
+    <div id="uploadProgress" class="upload-progress hidden" aria-live="polite"></div>
+
+  </section>
+
+
+
+  <div id="adminBanner" class="admin hidden">Modo administrador - visualizando: <span id="adminFolder"></span></div>
+
+  <input class="search" id="search" placeholder="Buscar arquivos...">
+
+
+
+  <div class="toolbar">
+
+    <nav class="filters">
+
+      <button class="chip active" type="button" data-filter="all">Todos (<span id="cntAll">0</span>)</button>
+
+      <button class="chip" type="button" data-filter="img">Fotos (<span id="cntImg">0</span>)</button>
+
+      <button class="chip" type="button" data-filter="vid">Videos (<span id="cntVid">0</span>)</button>
+
+      <button class="chip" type="button" data-filter="doc">Docs (<span id="cntDoc">0</span>)</button>
+
+    </nav>
+
+    <div class="view-switch" role="group" aria-label="Modo de exibicao">
+
+      <button class="view-btn active" type="button" id="btnViewList" title="Exibir em lista">\☰ Lista</button>
+
+      <button class="view-btn" type="button" id="btnViewGrid" title="Exibir em grade">\▦ Grid</button>
+
+    </div>
+
+  </div>
+
+
+
+  <section class="card">
+
+    <div class="list-summary">
+
+      <span id="listSummaryText">0 arquivo(s)</span>
+
+      <span id="listSummarySize">0 B</span>
+
+    </div>
+
+    <div id="fileList" class="files-list"><div class="muted">Carregando arquivos...</div></div>
+
+  </section>
+
+</main>
+
+
+
+<div class="modal" id="modal">
+
+  <aside class="drawer">
+
+    <div class="row" style="justify-content:space-between">
+
+      <h3>Configuracoes</h3>
+
+      <button class="btn secondary small" type="button" id="btnCloseDrawer">Fechar</button>
+
+    </div>
+
+
+
+    <div class="card" id="performanceSettings">
+      <strong>Desempenho do hardware</strong>
+      <p class="muted" style="margin:6px 0 10px">Escolha um perfil pronto ou ajuste os parametros para criar um perfil personalizado.</p>
+      <label class="muted" for="performancePreset">Perfil base</label>
+      <select id="performancePreset" class="field">
+        <option value="baixo">Baixo</option>
+        <option value="normal">Normal</option>
+        <option value="alto">Alto</option>
+        <option value="overclocked">Overclocked</option>
+      </select>
+      <label class="muted" for="perfCpu">Frequencia da CPU</label>
+      <select id="perfCpu" class="field"><option value="80">80 MHz</option><option value="160">160 MHz</option><option value="240">240 MHz</option></select>
+      <label class="muted" for="perfWifi">Potencia Wi-Fi</label>
+      <select id="perfWifi" class="field"><option value="0">2 dBm</option><option value="1">5 dBm</option><option value="2">8,5 dBm</option><option value="3">11 dBm</option><option value="4">13 dBm</option><option value="5">19,5 dBm</option></select>
+      <label class="muted" for="perfSd">Frequencia SDMMC</label>
+      <select id="perfSd" class="field"><option value="20000">20 MHz</option><option value="40000">40 MHz</option></select>
+      <label class="muted" for="perfChunk">Bloco de upload</label>
+      <select id="perfChunk" class="field"><option value="16384">16 KiB</option><option value="32768">32 KiB</option><option value="65536">64 KiB</option><option value="131072">128 KiB</option><option value="262144">256 KiB</option></select>
+      <div id="perfProfileNote" class="muted" style="font-size:12px;margin:8px 0">Perfil atual</div>
+      <button class="btn" style="width:100%" type="button" id="btnSavePerformance">Aplicar e salvar perfil</button>
+      <p class="muted" style="font-size:11px;margin-bottom:0">Entre como administrador para salvar. CPU e Wi-Fi aplicados imediatamente. A frequencia SDMMC sera usada na proxima montagem do cartao; nao interrompemos operacoes em andamento.</p>
+    </div>
+
+    <div class="card">
+
+      <div class="muted">Este dispositivo</div>
+
+      <div id="deviceId" style="margin:8px 0">--</div>
+
+      <label class="muted" for="alias">Nome do dispositivo</label>
+
+      <input class="field" id="alias" maxlength="32" placeholder="Ex.: Meu celular">
+
+      <button class="btn" style="width:100%" type="button" id="btnSaveAlias">Salvar nome</button>
+
+    </div>
+
+
+
+    <div class="card" id="loginBox">
+
+      <strong>Administracao</strong>
+
+      <input class="field" id="adminPassword" type="password" placeholder="Senha administrativa">
+
+      <button class="btn" style="width:100%" type="button" id="btnLoginAdmin">Entrar como administrador</button>
+
+    </div>
+
+
+
+    <div class="card hidden" id="adminBox">
+
+      <strong>Modo administrador</strong>
+
+      <label class="muted" for="folderSelect">Pasta do dispositivo</label>
+
+      <select id="folderSelect" class="field"></select>
+
+      <button class="btn danger" style="width:100%;margin-top:8px" type="button" id="btnWipeFolder">Limpar pasta selecionada</button>
+
+      <button class="btn danger" style="width:100%;margin-top:8px" type="button" id="btnWipeAll">Apagar conteudo do cartao SD</button>
+
+      <button class="btn secondary" style="width:100%;margin-top:8px" type="button" id="btnLogoutAdmin">Sair do modo administrador</button>
+
+    </div>
+
+  </aside>
+
+</div>
+
+
+
+<div class="preview-modal" id="previewModal">
+
+  <div class="preview-card">
+
+    <div class="preview-bar">
+
+      <span class="preview-title" id="previewTitle">Arquivo</span>
+
+      <div class="row">
+
+        <button class="btn success small" type="button" id="btnPreviewDownload">Baixar</button>
+
+        <button class="btn secondary small" type="button" id="btnPreviewClose">Fechar</button>
+
+      </div>
+
+    </div>
+
+    <div id="previewContainer"></div>
+
+  </div>
+
+</div>
+
+
+
+<script src="/assets/js/app.js?v=1.0.0" defer></script>
+
+</body>
+
+</html>
